@@ -36,7 +36,7 @@ render_page_title(
 # ---------------------------------------------------------------------------
 render_page_context_callout(
     "This tool compares the lifetime cost of an <b>air-to-water heat pump</b> against a <b>gas boiler</b>, "
-    "for a household installing in any year from 2026 to 2035. There are three pages:<br><br>"
+    f"for a household installing in any year from {INSTALL_START_YEAR} to {INSTALL_END_YEAR}. There are three pages:<br><br>"
     "&bull; <b>Lifetime cost comparison</b> - compares both systems given your assumptions<br>"
     "&bull; <b>Solve for subsidy</b> - what subsidy would make a heat pump as cheap as a gas boiler<br>"
     "&bull; <b>Solve for electricity-gas price ratio</b> - what electricity-to-gas price ratio would "
@@ -340,7 +340,7 @@ col1, col2 = st.columns(2)
 
 with col1:
     st.markdown(
-        """
+        f"""
         <div style="background:#F6F4F2; border-left:4px solid #0F294A; padding:16px 20px;">
             <div style="font-size:15px; font-weight:700; color:#0F294A; margin-bottom:8px;">
                 Known limitations
@@ -348,7 +348,7 @@ with col1:
             <div style="font-size:14px; color:#333; line-height:1.8;">
             &bull; <b>Efficiency is held constant.</b> SCOP and boiler efficiency don't degrade over a
             system's life, and don't improve for later installation years - a system installed in 2035
-            is assumed exactly as efficient as one installed in 2026.<br><br>
+            is assumed exactly as efficient as one installed in {INSTALL_START_YEAR}.<br><br>
             &bull; <b>Financing assumes no deposit.</b> A loan always covers 100% of the net installation
             cost.<br><br>
             &bull; <b>Maintenance cost is fixed.</b> It doesn't change year to year, and doesn't depend on
