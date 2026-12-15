@@ -58,6 +58,7 @@ from config.defaults import (
     INSTALL_END_YEAR,
     INSTALL_START_YEAR,
     OPERATING_END_YEAR,
+    OPERATING_START_YEAR,
     get_electricity_price_default,
     get_gas_price_default,
     get_latest_gas_standing_charge,
@@ -75,7 +76,7 @@ from model_integration.trajectories import (
 
 GROWTH_MODE_LABELS = ["Flat", "Annual % change", "Custom"]
 GROWTH_MODE_KEYS = {"Flat": "flat", "Annual % change": "annual_pct", "Custom": "custom"}
-FUTURE_YEARS = list(range(INSTALL_START_YEAR + 1, OPERATING_END_YEAR + 1))  # 2027-2050
+FUTURE_YEARS = list(range(OPERATING_START_YEAR + 1, OPERATING_END_YEAR + 1))
 
 
 # ---------------------------------------------------------------------------

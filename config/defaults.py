@@ -5,57 +5,12 @@ Keeping these in one place means the schema's defaults and the sidebar
 widgets' initial values can never silently drift apart.
 """
 
+from datetime import date
+
 import streamlit as st
 from asf_lifetime_cost_model.getters import data_getters
 
-# ---------------------------------------------------------------------------
-# Time horizon (fixed, not user-editable)
-# ---------------------------------------------------------------------------
-# Note: INSTALL_END_YEAR + max system lifespan must stay <= OPERATING_END_YEAR,
-# or price trajectories won't cover a system's full operating life.
-OPERATING_START_YEAR = 2026
-OPERATING_END_YEAR = 2055  # for max 20 year lifespan heating systems installed in 2035
-INSTALL_START_YEAR = 2026
-INSTALL_END_YEAR = 2035
-
-# ---------------------------------------------------------------------------
-# Discounting and inflation (fixed, not user-editable)
-# ---------------------------------------------------------------------------
-BASE_YEAR_DEFAULT = 2026  # The reference year every result is expressed in real terms
-# relative to. All figures throughout are shown as present value in this
-# year's £ — inflation-adjusted and discounted to what they're worth today
-
-DISCOUNT_RATE_DEFAULT = 0.035  # fraction where 0.035 is 3.5%
-INFLATION_RATE_DEFAULT = 0.02  # fraction where 0.02 is 2%
-
-# ---------------------------------------------------------------------------
-# Default household heat demand
-# ---------------------------------------------------------------------------
-
-# Heat pump demand
-# median heat demand of homes fitting an 8-10 kW A2W heat pump in FY 2025/26
-# Source: see analysis in asf_lifetime_cost_model/analysis/notebooks/typical_install_mcs_epc_analysis.py
-ASHP_SPACE_HEAT_DEMAND = 13_745  # kWh/year
-ASHP_DOMESTIC_HOT_WATER_HEAT_DEMAND = 3_057  # kWh/year
-ASHP_TOTAL_HEAT_DEMAND_DEFAULT = (
-    ASHP_SPACE_HEAT_DEMAND + ASHP_DOMESTIC_HOT_WATER_HEAT_DEMAND
-)
-
-# Extra heat demand with a heat pump compared to heating with a gas boiler
-ASHP_HEAT_DEMAND_UPLIFT_PCT_DEFAULT = 0  # %
-ASHP_HEAT_DEMAND_UPLIFT_PCT_MIN = 0  # %
-ASHP_HEAT_DEMAND_UPLIFT_PCT_MAX = 20  # %
-
-# Annual heat demand of a household with a gas boiler, before switching to
-# a heat pump
-BOILER_HEAT_DEMAND_MIN = 100  # kWh/year
-BOILER_HEAT_DEMAND_MAX = 20_000  # kWh/year
-BOILER_HEAT_DEMAND_DEFAULT = round(
-    ASHP_TOTAL_HEAT_DEMAND_DEFAULT / (1 + (ASHP_HEAT_DEMAND_UPLIFT_PCT_DEFAULT / 100))
-)  # kWh/year, Derived by dividing the heat pump demand (MCS-sourced) by
-# (1 + uplift), since MCS data reflects heat pump demand directly, not the
-# gas boiler baseline. At the default 0% uplift this equals
-# ASHP_TOTAL_HEAT_DEMAND_DEFAULT.
+CURRENT_YEAR = date.today().year
 
 
 # ---------------------------------------------------------------------------
@@ -155,3 +110,56 @@ BOILER_MAINTENANCE_FREQUENCY_DEFAULT = 1.0  # times/year
 
 # Whether gas standing charge should be included in gas boiler running costs
 BOILER_INCLUDE_STANDING_CHARGE_DEFAULT = False
+
+# ---------------------------------------------------------------------------
+# Time horizon (fixed, not user-editable)
+# ---------------------------------------------------------------------------
+# Note: INSTALL_END_YEAR + max system lifespan must stay <= OPERATING_END_YEAR,
+# or price trajectories won't cover a system's full operating life.
+INSTALL_START_YEAR = CURRENT_YEAR
+INSTALL_END_YEAR = 2035
+OPERATING_START_YEAR = CURRENT_YEAR
+OPERATING_END_YEAR = (
+    INSTALL_END_YEAR + ASHP_LIFESPAN_MAX
+)  # for max 20 year lifespan heating systems installed in 2035
+
+# ---------------------------------------------------------------------------
+# Discounting and inflation (fixed, not user-editable)
+# ---------------------------------------------------------------------------
+BASE_YEAR_DEFAULT = (
+    CURRENT_YEAR  # The reference year every result is expressed in real terms
+)
+# relative to. All figures throughout are shown as present value in this
+# year's £ — inflation-adjusted and discounted to what they're worth today
+
+DISCOUNT_RATE_DEFAULT = 0.035  # fraction where 0.035 is 3.5%
+INFLATION_RATE_DEFAULT = 0.02  # fraction where 0.02 is 2%
+
+# ---------------------------------------------------------------------------
+# Default household heat demand
+# ---------------------------------------------------------------------------
+
+# Heat pump demand
+# median heat demand of homes fitting an 8-10 kW A2W heat pump in FY 2025/26
+# Source: see analysis in asf_lifetime_cost_model/analysis/notebooks/typical_install_mcs_epc_analysis.py
+ASHP_SPACE_HEAT_DEMAND = 13_745  # kWh/year
+ASHP_DOMESTIC_HOT_WATER_HEAT_DEMAND = 3_057  # kWh/year
+ASHP_TOTAL_HEAT_DEMAND_DEFAULT = (
+    ASHP_SPACE_HEAT_DEMAND + ASHP_DOMESTIC_HOT_WATER_HEAT_DEMAND
+)
+
+# Extra heat demand with a heat pump compared to heating with a gas boiler
+ASHP_HEAT_DEMAND_UPLIFT_PCT_DEFAULT = 0  # %
+ASHP_HEAT_DEMAND_UPLIFT_PCT_MIN = 0  # %
+ASHP_HEAT_DEMAND_UPLIFT_PCT_MAX = 20  # %
+
+# Annual heat demand of a household with a gas boiler, before switching to
+# a heat pump
+BOILER_HEAT_DEMAND_MIN = 100  # kWh/year
+BOILER_HEAT_DEMAND_MAX = 20_000  # kWh/year
+BOILER_HEAT_DEMAND_DEFAULT = round(
+    ASHP_TOTAL_HEAT_DEMAND_DEFAULT / (1 + (ASHP_HEAT_DEMAND_UPLIFT_PCT_DEFAULT / 100))
+)  # kWh/year, Derived by dividing the heat pump demand (MCS-sourced) by
+# (1 + uplift), since MCS data reflects heat pump demand directly, not the
+# gas boiler baseline. At the default 0% uplift this equals
+# ASHP_TOTAL_HEAT_DEMAND_DEFAULT.
