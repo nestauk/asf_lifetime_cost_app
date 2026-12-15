@@ -107,6 +107,28 @@ def set_css_style():
             color: #0F294A !important;
             font-size: 14px !important;
         }}
+
+        /* Style every st.download_button() as a navy, flag-shaped button,
+        matching the app's other primary-action buttons (e.g. st.page_link) */
+        [data-testid="stDownloadButton"] button {{
+            background-color: #0000FF;
+            color: white;
+            font-weight: 700;
+            border: none;
+            border-radius: 0;
+            padding: 10px 20px;
+            clip-path: polygon(
+                0 0,
+                calc(100% - 14px) 0,
+                100% 14px,
+                100% 100%,
+                14px 100%,
+                0 calc(100% - 14px)
+            );
+        }}
+        [data-testid="stDownloadButton"] button:hover {{
+            background-color: #0000CC;
+        }}
         </style>
         """,
         unsafe_allow_html=True,
